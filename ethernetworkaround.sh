@@ -7,12 +7,16 @@ cat > "/usr/local/bin/net-recover.sh" <<EOF
 IFACE="enp0s4"
 TARGET="8.8.8.8"
 
-/usr/bin/ping -c10 -W2 $TARGET > /dev/null 2>&1
+# İnterneti test et
+/usr/bin/ping -c 3 -W 2 $TARGET > /dev/null 2>&1
+
 if [ $? -ne 0 ]; then
-    /usr/sbin/ip link set dev $IFACE down
+    # Ethernet arayüzünü networkctl ile resetle
+    /usr/bin/networkctl down $IFACE
     sleep 2
-    /usr/sbin/ip link set dev $IFACE up
-    echo "[$(date +'%H:%M:%S')] Internet resetlendi"
+    /usr/bin/networkctl up $IFACE
+
+    echo "[$(date '+%H:%M:%S')] Internet resetlendi"
 fi
 EOF
 
